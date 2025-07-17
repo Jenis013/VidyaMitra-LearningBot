@@ -1,3 +1,5 @@
+const apiUrl = "https://vidyamitra-backend.onrender.com";
+
 document.getElementById("question").addEventListener("keypress", function(e) {
     if (e.key === "Enter") {
         askBot();
@@ -35,7 +37,7 @@ async function askBot() {
     }, 600);
 
     try {
-        const res = await fetch("http://localhost:8000/ask", {
+        const res = await fetch("https://vidyamitra-backend.onrender.com/ask", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ question, language })

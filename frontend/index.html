@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Student Chatbot</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+    <div class="chat-wrapper">
+
+        <!-- HEADER -->
+        <header>
+            <h1>📚 VidyaMitra - Ask Learn Grow</h1>
+            <div class="header-controls">
+                <select id="language">
+          <option value="Assamese">Assamese</option>
+          <option value="Bengali">Bengali</option>
+          <option value="Bodo">Bodo</option>
+          <option value="Dogri">Dogri</option>
+          <option value="English" selected>English</option>
+          <option value="Gujarati">Gujarati</option>
+          <option value="Hindi">Hindi</option>
+          <option value="Kannada">Kannada</option>
+          <option value="Konkani">Konkani</option>
+          <option value="Maithili">Maithili</option>
+          <option value="Malayalam">Malayalam</option>
+          <option value="Marathi">Marathi</option>
+          <option value="Meitei">Meitei</option>
+          <option value="Nepali">Nepali</option>
+          <option value="Odia">Odia</option>
+          <option value="Punjabi">Punjabi</option>
+          <option value="Sanskrit">Sanskrit</option>
+          <option value="Santali">Santali</option>
+          <option value="Sindhi">Sindhi</option>
+          <option value="Tamil">Tamil</option>
+          <option value="Telugu">Telugu</option>
+          <option value="Urdu">Urdu</option>
+        </select>
+
+                <button id="reset-btn" onclick="resetChat()">New Chat</button>
+            </div>
+        </header>
+
+        <!-- SCROLLABLE CHAT WINDOW -->
+        <div id="chat-window"></div>
+
+        <!-- INPUT AREA -->
+        <div class="input-area">
+            <input type="text" id="question" placeholder="Type your question and press Enter..." />
+            <button onclick="askBot()">Send</button>
+        </div>
+
+        <!-- FOOTER -->
+        <footer>
+            &copy; 2025 by Jenis Changani. All rights reserved.
+        </footer>
+    </div>
+
+    <!-- Markdown Parser and Script -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>

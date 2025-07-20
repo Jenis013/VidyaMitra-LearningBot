@@ -1,3 +1,102 @@
+// const apiUrl = "https://vidyamitra-backend.onrender.com";
+
+// document.getElementById("question").addEventListener("keypress", function(e) {
+//     if (e.key === "Enter") {
+//         askBot();
+//     }
+// });
+
+// async function askBot() {
+//     const questionInput = document.getElementById("question");
+//     const language = document.getElementById("language").value;
+//     const chatWindow = document.getElementById("chat-window");
+
+//     const question = questionInput.value.trim();
+//     if (!question) return;
+
+//     questionInput.value = "";
+
+//     const userBox = document.createElement("div");
+//     userBox.className = "chat-box user-msg";
+//     userBox.textContent = question;
+//     chatWindow.appendChild(userBox);
+//     chatWindow.scrollTop = chatWindow.scrollHeight;
+
+//     const loadingBox = document.createElement("div");
+//     loadingBox.className = "chat-box bot-msg";
+//     loadingBox.textContent = "Answer is generating...";
+//     chatWindow.appendChild(loadingBox);
+//     chatWindow.scrollTop = chatWindow.scrollHeight;
+
+//     // Animate dots
+//     let dotCount = 0;
+//     const maxDots = 6;
+//     const loadingInterval = setInterval(() => {
+//         dotCount = (dotCount + 1) % (maxDots + 1);
+//         loadingBox.textContent = "Answer is generating" + ".".repeat(dotCount);
+//     }, 600);
+
+//     try {
+//         const res = await fetch("https://vidyamitra-backend.onrender.com/ask", {
+//             method: "POST",
+//             headers: { "Content-Type": "application/json" },
+//             body: JSON.stringify({ question, language })
+//         });
+
+//         const data = await res.json();
+
+//         const botBox = document.createElement("div");
+//         botBox.className = "chat-box bot-msg";
+
+//         const responseText = data.response;
+//         const contentDiv = document.createElement("div");
+//         contentDiv.className = "bot-content";
+//         contentDiv.innerHTML = marked.parse(responseText); // ✅ Markdown rendered
+
+//         const copyBtn = document.createElement("button");
+//         copyBtn.innerHTML = "📋";
+//         copyBtn.className = "copy-btn";
+
+//         const copiedMessage = document.createElement("span");
+//         copiedMessage.className = "copied-msg";
+//         copiedMessage.textContent = "✓ Answer copied!";
+//         copiedMessage.style.display = "none";
+
+//         copyBtn.onclick = () => {
+//             navigator.clipboard.writeText(responseText).then(() => {
+//                 copiedMessage.style.display = "inline";
+//                 setTimeout(() => {
+//                     copiedMessage.style.display = "none";
+//                 }, 1500);
+//             });
+//         };
+
+//         // Add YouTube search link
+//         const youtubeSearchURL = `https://www.youtube.com/results?search_query=${encodeURIComponent(question + ' ' + language)}`;
+//         const videoLink = document.createElement("div");
+//         videoLink.className = "youtube-link";
+//         videoLink.innerHTML = `<p><strong>🎥 Watch related video:</strong> <a href="${youtubeSearchURL}" target="_blank">Search on YouTube</a></p>`;
+
+//         botBox.appendChild(contentDiv);
+//         botBox.appendChild(copyBtn);
+//         botBox.appendChild(copiedMessage);
+//         botBox.appendChild(videoLink);
+
+//         loadingBox.replaceWith(botBox);
+//         chatWindow.scrollTop = chatWindow.scrollHeight;
+
+//     } catch (error) {
+//         console.error(error);
+//         loadingBox.textContent = "⚠️ Error generating response. Please try again.";
+//     }
+// }
+
+// function resetChat() {
+//     const chatWindow = document.getElementById("chat-window");
+//     chatWindow.innerHTML = "";
+// }
+
+
 const apiUrl = "https://vidyamitra-backend.onrender.com";
 
 document.getElementById("question").addEventListener("keypress", function(e) {
@@ -44,49 +143,114 @@ async function askBot() {
         });
 
         const data = await res.json();
+        clearInterval(loadingInterval); // Stop loading animation
 
-        const botBox = document.createElement("div");
-        botBox.className = "chat-box bot-msg";
-
-        const responseText = data.response;
+        // Transform loadingBox into the botBox
+        loadingBox.textContent = ""; // Clear "Answer is generating..."
         const contentDiv = document.createElement("div");
         contentDiv.className = "bot-content";
-        contentDiv.innerHTML = marked.parse(responseText); // ✅ Markdown rendered
+        loadingBox.appendChild(contentDiv); // Add contentDiv to loadingBox
 
-        const copyBtn = document.createElement("button");
-        copyBtn.innerHTML = "📋";
-        copyBtn.className = "copy-btn";
+        const responseText = data.response;
+        const parsedHtml = marked.parse(responseText); // Parse markdown to HTML
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = parsedHtml;
 
-        const copiedMessage = document.createElement("span");
-        copiedMessage.className = "copied-msg";
-        copiedMessage.textContent = "✓ Answer copied!";
-        copiedMessage.style.display = "none";
+        const nodesToDisplay = Array.from(tempDiv.childNodes);
+        let i = 0;
+        const displayDelay = 50; // Milliseconds per character for typing effect
 
-        copyBtn.onclick = () => {
-            navigator.clipboard.writeText(responseText).then(() => {
-                copiedMessage.style.display = "inline";
-                setTimeout(() => {
-                    copiedMessage.style.display = "none";
-                }, 1500);
-            });
-        };
+        function typeNextNode() {
+            if (i < nodesToDisplay.length) {
+                const node = nodesToDisplay[i];
+                if (node.nodeType === Node.TEXT_NODE) {
+                    // For text nodes, type character by character
+                    let charIndex = 0;
+                    const originalText = node.textContent;
+                    node.textContent = ''; // Clear text content for typing effect
+                    contentDiv.appendChild(node);
 
-        // Add YouTube search link
-        const youtubeSearchURL = `https://www.youtube.com/results?search_query=${encodeURIComponent(question + ' ' + language)}`;
-        const videoLink = document.createElement("div");
-        videoLink.className = "youtube-link";
-        videoLink.innerHTML = `<p><strong>🎥 Watch related video:</strong> <a href="${youtubeSearchURL}" target="_blank">Search on YouTube</a></p>`;
+                    const charInterval = setInterval(() => {
+                        if (charIndex < originalText.length) {
+                            node.textContent += originalText.charAt(charIndex);
+                            chatWindow.scrollTop = chatWindow.scrollHeight;
+                            charIndex++;
+                        } else {
+                            clearInterval(charInterval);
+                            i++;
+                            typeNextNode();
+                        }
+                    }, displayDelay);
+                } else if (node.nodeType === Node.ELEMENT_NODE) {
+                    // For element nodes (like p, ul, ol, etc.), type content character by character
+                    // This creates a typing effect for elements that contain text
+                    const textContent = node.textContent;
+                    node.textContent = ''; // Clear content to type it out
+                    contentDiv.appendChild(node.cloneNode(false)); // Append a clone without children first
+                    const appendedNode = contentDiv.lastChild;
 
-        botBox.appendChild(contentDiv);
-        botBox.appendChild(copyBtn);
-        botBox.appendChild(copiedMessage);
-        botBox.appendChild(videoLink);
+                    let charIndex = 0;
+                    const elementCharInterval = setInterval(() => {
+                        if (charIndex < textContent.length) {
+                            appendedNode.textContent += textContent.charAt(charIndex);
+                            chatWindow.scrollTop = chatWindow.scrollHeight;
+                            charIndex++;
+                        } else {
+                            clearInterval(elementCharInterval);
+                            i++;
+                            typeNextNode();
+                        }
+                    }, displayDelay);
+                } else {
+                    // For other node types, just append
+                    contentDiv.appendChild(node.cloneNode(true));
+                    chatWindow.scrollTop = chatWindow.scrollHeight;
+                    i++;
+                    typeNextNode();
+                }
+            } else {
+                // All nodes displayed, now add copy button and video link
+                addPostResponseElements();
+            }
+        }
 
-        loadingBox.replaceWith(botBox);
-        chatWindow.scrollTop = chatWindow.scrollHeight;
+        function addPostResponseElements() {
+            const copyBtn = document.createElement("button");
+            copyBtn.innerHTML = "📋";
+            copyBtn.className = "copy-btn";
+
+            const copiedMessage = document.createElement("span");
+            copiedMessage.className = "copied-msg";
+            copiedMessage.textContent = "✓ Answer copied!";
+            copiedMessage.style.display = "none";
+
+            copyBtn.onclick = () => {
+                navigator.clipboard.writeText(responseText).then(() => {
+                    copiedMessage.style.display = "inline";
+                    setTimeout(() => {
+                        copiedMessage.style.display = "none";
+                    }, 1500);
+                });
+            };
+
+            // Add Youtube link
+            // Corrected template literal for youtubeSearchURL
+            const youtubeSearchURL = `http://youtube.com/results?search_query=${encodeURIComponent(question + ' ' + language)}`;
+            const videoLink = document.createElement("div");
+            videoLink.className = "youtube-link";
+            videoLink.innerHTML = `<p><strong>🎥 Watch related video:</strong> <a href="${youtubeSearchURL}" target="_blank">Search on YouTube</a></p>`;
+
+            loadingBox.appendChild(copyBtn);
+            loadingBox.appendChild(copiedMessage);
+            loadingBox.appendChild(videoLink);
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+
+        typeNextNode(); // Start typing animation
 
     } catch (error) {
         console.error(error);
+        clearInterval(loadingInterval); // Ensure animation stops on error
         loadingBox.textContent = "⚠️ Error generating response. Please try again.";
     }
 }

@@ -226,7 +226,7 @@ async function askBot() {
 
         const nodesToDisplay = Array.from(tempDiv.childNodes);
         let i = 0;
-        const displayDelay = 50; // Milliseconds per character for typing effect
+        const displayDelay = 10; // Milliseconds per character for typing effect
 
         function typeNextNode() {
             if (i < nodesToDisplay.length) {

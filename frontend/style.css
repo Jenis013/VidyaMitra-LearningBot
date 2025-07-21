@@ -111,6 +111,11 @@ header {
     background-color: #256429;
 }
 
+.input-area button:disabled { /* New style for disabled state */
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 
 /* Chat messages */
 

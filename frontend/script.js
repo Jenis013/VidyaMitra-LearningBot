@@ -334,9 +334,9 @@ function toggleInputControls(enable) {
     // if (questionInput) { // Removed this block to keep input active
     //     questionInput.disabled = !enable;
     // }
+    sendButton.style.opacity = 0.3;
     if (sendButton) {
         sendButton.disabled = !enable;
-        sendButton.style.opacity = 0.3;
     }
 }
 

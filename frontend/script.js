@@ -180,7 +180,7 @@ async function askBot() {
 
     questionInput.value = "";
 
-    // Disable input controls immediately
+    // Disable only the send button immediately
     toggleInputControls(false);
 
     const userBox = document.createElement("div");
@@ -327,13 +327,13 @@ async function askBot() {
     }
 }
 
-// Helper function to enable/disable input and send button
+// Helper function to enable/disable the send button (input remains active)
 function toggleInputControls(enable) {
-    const questionInput = document.getElementById("question");
+    // const questionInput = document.getElementById("question"); // No longer disabling input field
     const sendButton = document.querySelector(".input-area button");
-    if (questionInput) {
-        questionInput.disabled = !enable;
-    }
+    // if (questionInput) { // Removed this block to keep input active
+    //     questionInput.disabled = !enable;
+    // }
     if (sendButton) {
         sendButton.disabled = !enable;
     }

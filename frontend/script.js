@@ -336,6 +336,7 @@ function toggleInputControls(enable) {
     // }
     if (sendButton) {
         sendButton.disabled = !enable;
+        sendButton.style.opacity = 0.3;
     }
 }
 
